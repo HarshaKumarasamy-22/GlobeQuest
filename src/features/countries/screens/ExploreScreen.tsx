@@ -1,5 +1,14 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import {
+  FlatList,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -11,7 +20,7 @@ import type {
   ExploreStackParamList,
   MainTabParamList,
 } from '../../../app/navigation/routeTypes';
-import { EmptyState } from '../../../components';
+import { EmptyState, ErrorState, LoadingState } from '../../../components';
 import {
   colors,
   minTouchTarget,
@@ -19,6 +28,19 @@ import {
   spacing,
   typography,
 } from '../../../theme';
+import { useGetAllCountriesQuery } from '../api/countriesApi';
+import { CountryCard } from '../components/CountryCard';
+import { CountryFilterSheet } from '../components/CountryFilterSheet';
+import {
+  Country,
+  REGION_FILTERS,
+  RegionFilter,
+} from '../types/country';
+import {
+  filterCountries,
+  getAvailableCurrencies,
+  getAvailableLanguages,
+} from '../utils/countryMappers';
 
 type Props = CompositeScreenProps<
   NativeStackScreenProps<ExploreStackParamList, 'ExploreList'>,
@@ -28,6 +50,88 @@ type Props = CompositeScreenProps<
 export function ExploreScreen({ navigation }: Props) {
   const user = useAppSelector(state => state.auth.user);
   const greetingName = user?.firstName || user?.username || 'Traveller';
+
+  const {
+    data: countries = [],
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } = useGetAllCountriesQuery();
+
+  const [query, setQuery] = useState('');
+  const [selectedRegion, setSelectedRegion] = useState<RegionFilter>('All');
+  const [selectedLanguage, setSelectedLanguage] = useState<string | null>(null);
+  const [selectedCurrency, setSelectedCurrency] = useState<string | null>(null);
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
+
+  const availableLanguages = useMemo(
+    () => getAvailableLanguages(countries),
+    [countries],
+  );
+  const availableCurrencies = useMemo(
+    () => getAvailableCurrencies(countries),
+    [countries],
+  );
+
+  const filteredCountries = useMemo(
+    () =>
+      filterCountries(countries, {
+        query,
+        region: selectedRegion,
+        language: selectedLanguage,
+        currency: selectedCurrency,
+      }),
+    [countries, query, selectedRegion, selectedLanguage, selectedCurrency],
+  );
+
+  const activeExtraFilterCount =
+    (selectedLanguage ? 1 : 0) + (selectedCurrency ? 1 : 0);
+
+  const handleOpenDetails = useCallback(
+    (countryCode: string) => {
+      navigation.navigate('CountryDetails', { countryCode });
+    },
+    [navigation],
+  );
+
+  const handleResetFilters = useCallback(() => {
+    setQuery('');
+    setSelectedRegion('All');
+    setSelectedLanguage(null);
+    setSelectedCurrency(null);
+  }, []);
+
+  const handleRefresh = useCallback(() => {
+    refetch();
+  }, [refetch]);
+
+  const renderItem = useCallback(
+    ({ item }: { item: Country }) => (
+      <CountryCard country={item} onPress={handleOpenDetails} />
+    ),
+    [handleOpenDetails],
+  );
+
+  if (isLoading && countries.length === 0) {
+    return (
+      <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <LoadingState message="Discovering countries around the world..." />
+      </SafeAreaView>
+    );
+  }
+
+  if (isError && countries.length === 0) {
+    return (
+      <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <ErrorState
+          title="Unable to Load Countries"
+          message="Could not fetch destinations from REST Countries. Check your connection and try again."
+          onRetry={handleRefresh}
+        />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -45,10 +149,129 @@ export function ExploreScreen({ navigation }: Props) {
           <Feather name="user" size={20} color={colors.primary} />
         </Pressable>
       </View>
-      <EmptyState
-        iconName="compass"
-        title="Country Discovery Ready"
-        message="REST Countries API, search, filters, and infinite scroll will be added in Milestones 3 & 4."
+
+      <View style={styles.controlsContainer}>
+        <View style={styles.searchRow}>
+          <View style={styles.searchInputWrapper}>
+            <Feather name="search" size={18} color={colors.textMuted} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search country or capital..."
+              placeholderTextColor={colors.textMuted}
+              returnKeyType="search"
+              autoCorrect={false}
+              style={styles.searchInput}
+            />
+            {query.length > 0 ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+                onPress={() => setQuery('')}
+                style={styles.clearSearchButton}
+              >
+                <Feather name="x" size={18} color={colors.textSecondary} />
+              </Pressable>
+            ) : null}
+          </View>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Filter by language and currency"
+            onPress={() => setIsFilterSheetOpen(true)}
+            style={[
+              styles.filterButton,
+              activeExtraFilterCount > 0 && styles.filterButtonActive,
+            ]}
+          >
+            <Feather
+              name="sliders"
+              size={18}
+              color={activeExtraFilterCount > 0 ? colors.white : colors.primary}
+            />
+            {activeExtraFilterCount > 0 ? (
+              <Text style={styles.filterBadgeText}>
+                {activeExtraFilterCount}
+              </Text>
+            ) : null}
+          </Pressable>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.regionRow}
+        >
+          {REGION_FILTERS.map(region => {
+            const active = selectedRegion === region;
+            return (
+              <Pressable
+                key={region}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                onPress={() => setSelectedRegion(region)}
+                style={[styles.regionChip, active && styles.regionChipActive]}
+              >
+                <Text
+                  style={[
+                    styles.regionChipText,
+                    active && styles.regionChipTextActive,
+                  ]}
+                >
+                  {region}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        <Text style={styles.resultSummary}>
+          {filteredCountries.length}{' '}
+          {filteredCountries.length === 1 ? 'country' : 'countries'} found
+          {selectedLanguage ? ` · ${selectedLanguage}` : ''}
+          {selectedCurrency ? ` · ${selectedCurrency}` : ''}
+        </Text>
+      </View>
+
+      {filteredCountries.length === 0 ? (
+        <EmptyState
+          iconName="search"
+          title="No Matching Countries"
+          message="Try clearing your search term or switching region, language, or currency filters."
+          actionLabel="Reset filters"
+          onAction={handleResetFilters}
+        />
+      ) : (
+        <FlatList
+          data={filteredCountries}
+          keyExtractor={item => item.cca3}
+          renderItem={renderItem}
+          contentContainerStyle={styles.listContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={isFetching && !isLoading}
+              onRefresh={handleRefresh}
+              tintColor={colors.primary}
+              colors={[colors.primary]}
+            />
+          }
+          keyboardShouldPersistTaps="handled"
+        />
+      )}
+
+      <CountryFilterSheet
+        visible={isFilterSheetOpen}
+        languages={availableLanguages}
+        currencies={availableCurrencies}
+        selectedLanguage={selectedLanguage}
+        selectedCurrency={selectedCurrency}
+        onSelectLanguage={setSelectedLanguage}
+        onSelectCurrency={setSelectedCurrency}
+        onClearAll={() => {
+          setSelectedLanguage(null);
+          setSelectedCurrency(null);
+        }}
+        onClose={() => setIsFilterSheetOpen(false)}
       />
     </SafeAreaView>
   );
@@ -78,5 +301,96 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  controlsContainer: {
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.sm,
+    gap: spacing.sm,
+  },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  searchInputWrapper: {
+    flex: 1,
+    minHeight: minTouchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingLeft: spacing.md,
+    gap: spacing.sm,
+  },
+  searchInput: {
+    ...typography.body,
+    flex: 1,
+    color: colors.textPrimary,
+    paddingVertical: spacing.sm,
+    paddingRight: spacing.sm,
+  },
+  clearSearchButton: {
+    width: minTouchTarget,
+    height: minTouchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filterButton: {
+    minWidth: minTouchTarget,
+    height: minTouchTarget,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
+    gap: spacing.xs,
+  },
+  filterButtonActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  filterBadgeText: {
+    ...typography.helper,
+    color: colors.white,
+    fontWeight: '700',
+  },
+  regionRow: {
+    gap: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  regionChip: {
+    minHeight: minTouchTarget,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    justifyContent: 'center',
+  },
+  regionChipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  regionChipText: {
+    ...typography.meta,
+    color: colors.textPrimary,
+  },
+  regionChipTextActive: {
+    color: colors.white,
+    fontWeight: '600',
+  },
+  resultSummary: {
+    ...typography.helper,
+    color: colors.textSecondary,
+  },
+  listContent: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.xl,
   },
 });
