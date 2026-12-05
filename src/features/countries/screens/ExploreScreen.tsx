@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
@@ -21,6 +22,7 @@ import type {
   MainTabParamList,
 } from '../../../app/navigation/routeTypes';
 import { EmptyState, ErrorState, LoadingState } from '../../../components';
+import { useInfiniteBatches } from '../../../hooks/useInfiniteBatches';
 import {
   colors,
   minTouchTarget,
@@ -46,6 +48,9 @@ type Props = CompositeScreenProps<
   NativeStackScreenProps<ExploreStackParamList, 'ExploreList'>,
   BottomTabScreenProps<MainTabParamList>
 >;
+
+const BATCH_SIZE = 15;
+const getCountryId = (country: Country) => country.cca3;
 
 export function ExploreScreen({ navigation }: Props) {
   const user = useAppSelector(state => state.auth.user);
@@ -85,6 +90,19 @@ export function ExploreScreen({ navigation }: Props) {
     [countries, query, selectedRegion, selectedLanguage, selectedCurrency],
   );
 
+  // Infinite Scroll twist: reveal the filtered list 15 countries at a time.
+  const {
+    items: visibleCountries,
+    hasMore,
+    isLoadingMore,
+    loadMore,
+    reset: resetBatches,
+  } = useInfiniteBatches({
+    source: filteredCountries,
+    getId: getCountryId,
+    batchSize: BATCH_SIZE,
+  });
+
   const activeExtraFilterCount =
     (selectedLanguage ? 1 : 0) + (selectedCurrency ? 1 : 0);
 
@@ -103,8 +121,31 @@ export function ExploreScreen({ navigation }: Props) {
   }, []);
 
   const handleRefresh = useCallback(() => {
+    resetBatches();
     refetch();
-  }, [refetch]);
+  }, [refetch, resetBatches]);
+
+  const renderFooter = useCallback(() => {
+    if (isLoadingMore) {
+      return (
+        <View style={styles.footer} accessibilityLiveRegion="polite">
+          <ActivityIndicator size="small" color={colors.primary} />
+          <Text style={styles.footerText}>Loading more countries...</Text>
+        </View>
+      );
+    }
+    if (!hasMore && visibleCountries.length > 0) {
+      return (
+        <View style={styles.footer}>
+          <Feather name="check-circle" size={16} color={colors.success} />
+          <Text style={styles.footerText}>
+            You have reached the end · {visibleCountries.length} countries
+          </Text>
+        </View>
+      );
+    }
+    return null;
+  }, [hasMore, isLoadingMore, visibleCountries.length]);
 
   const renderItem = useCallback(
     ({ item }: { item: Country }) => (
@@ -226,8 +267,8 @@ export function ExploreScreen({ navigation }: Props) {
         </ScrollView>
 
         <Text style={styles.resultSummary}>
-          {filteredCountries.length}{' '}
-          {filteredCountries.length === 1 ? 'country' : 'countries'} found
+          Showing {visibleCountries.length} of {filteredCountries.length}{' '}
+          {filteredCountries.length === 1 ? 'country' : 'countries'}
           {selectedLanguage ? ` · ${selectedLanguage}` : ''}
           {selectedCurrency ? ` · ${selectedCurrency}` : ''}
         </Text>
@@ -243,10 +284,15 @@ export function ExploreScreen({ navigation }: Props) {
         />
       ) : (
         <FlatList
-          data={filteredCountries}
-          keyExtractor={item => item.cca3}
+          data={visibleCountries}
+          keyExtractor={getCountryId}
           renderItem={renderItem}
           contentContainerStyle={styles.listContent}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.4}
+          ListFooterComponent={renderFooter}
+          initialNumToRender={BATCH_SIZE}
+          windowSize={7}
           refreshControl={
             <RefreshControl
               refreshing={isFetching && !isLoading}
@@ -392,5 +438,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.xs,
     paddingBottom: spacing.xl,
+  },
+  footer: {
+    minHeight: minTouchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.md,
+  },
+  footerText: {
+    ...typography.meta,
   },
 });
