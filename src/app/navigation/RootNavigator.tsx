@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 
 import { LoadingState } from '../../components';
+import { restoreAuthSession } from '../../features/auth/authSlice';
 import { colors } from '../../theme';
-import { useAppSelector } from '../hooks';
+import { useAppDispatch, useAppSelector } from '../hooks';
 import { AuthNavigator } from './AuthNavigator';
 import { MainTabNavigator } from './MainTabNavigator';
 
@@ -20,9 +21,14 @@ const navigationTheme = {
 };
 
 export function RootNavigator() {
+  const dispatch = useAppDispatch();
   const { isAuthenticated, isRestoringSession } = useAppSelector(
     state => state.auth,
   );
+
+  useEffect(() => {
+    dispatch(restoreAuthSession());
+  }, [dispatch]);
 
   if (isRestoringSession) {
     return <LoadingState message="Restoring your session..." />;
