@@ -1,26 +1,70 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Feather from '@react-native-vector-icons/feather';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useAppSelector } from '../../../app/hooks';
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
+import { AppButton } from '../../../components';
 import { colors, radius, spacing, typography } from '../../../theme';
+import { logoutAuthSession } from '../../auth/authSlice';
 
 export function ProfileScreen() {
-  const user = useAppSelector(state => state.auth.user);
+  const dispatch = useAppDispatch();
+  const { user, isLoggingOut } = useAppSelector(state => state.auth);
+
+  const fullName = user
+    ? `${user.firstName} ${user.lastName}`.trim()
+    : 'Traveller';
+  const initials = user
+    ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase()
+    : 'GQ';
+
+  const handleLogout = () => {
+    dispatch(logoutAuthSession());
+  };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <View style={styles.header}>
+      <ScrollView contentContainerStyle={styles.content}>
         <Text style={typography.screenTitle}>Profile</Text>
-      </View>
-      <View style={styles.card}>
-        <Text style={typography.sectionTitle}>
-          {user ? `${user.firstName} ${user.lastName}` : 'Traveller'}
-        </Text>
-        <Text style={styles.subtitle}>
-          {user ? `@${user.username}` : 'Session details appear after login.'}
-        </Text>
-      </View>
+
+        <View style={styles.profileCard}>
+          <View style={styles.avatarRow}>
+            {user?.image ? (
+              <Image source={{ uri: user.image }} style={styles.avatarImage} />
+            ) : (
+              <View style={styles.avatarFallback}>
+                <Text style={styles.avatarInitials}>{initials}</Text>
+              </View>
+            )}
+            <View style={styles.userInfo}>
+              <Text style={typography.sectionTitle}>{fullName}</Text>
+              <Text style={typography.meta}>
+                {user ? `@${user.username}` : '@guest'}
+              </Text>
+              {user?.email ? (
+                <Text style={styles.emailText}>{user.email}</Text>
+              ) : null}
+            </View>
+          </View>
+
+          <View style={styles.securityBadge}>
+            <Feather name="lock" size={16} color={colors.success} />
+            <Text style={styles.securityText}>
+              Auth token is secured in native Keychain / Keystore.
+            </Text>
+          </View>
+        </View>
+
+        <AppButton
+          title="Log Out"
+          iconName="log-out"
+          variant="danger"
+          loading={isLoggingOut}
+          onPress={handleLogout}
+          style={styles.logoutButton}
+        />
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -29,21 +73,63 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,
-    paddingHorizontal: spacing.lg,
   },
-  header: {
-    paddingTop: spacing.md,
-    paddingBottom: spacing.md,
+  content: {
+    padding: spacing.lg,
+    gap: spacing.lg,
   },
-  card: {
+  profileCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     padding: spacing.lg,
     borderWidth: 1,
     borderColor: colors.border,
+    gap: spacing.lg,
   },
-  subtitle: {
-    ...typography.meta,
+  avatarRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  avatarImage: {
+    width: 64,
+    height: 64,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceMuted,
+  },
+  avatarFallback: {
+    width: 64,
+    height: 64,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarInitials: {
+    ...typography.sectionTitle,
+    color: colors.primary,
+  },
+  userInfo: {
+    flex: 1,
+  },
+  emailText: {
+    ...typography.helper,
     marginTop: spacing.xs,
+  },
+  securityBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radius.md,
+    padding: spacing.md,
+  },
+  securityText: {
+    ...typography.helper,
+    color: colors.textPrimary,
+    flex: 1,
+  },
+  logoutButton: {
+    marginTop: spacing.sm,
   },
 });

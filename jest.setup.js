@@ -29,3 +29,16 @@ jest.mock('@react-native-vector-icons/feather', () => {
     Feather: MockFeather,
   };
 });
+
+jest.mock('react-native-keychain', () => ({
+  ACCESSIBLE: {
+    WHEN_UNLOCKED: 'AccessibleWhenUnlocked',
+  },
+  setGenericPassword: jest.fn().mockResolvedValue({
+    service: 'com.globequest.auth',
+    storage: 'KeystoreAESGCM',
+  }),
+  getGenericPassword: jest.fn().mockResolvedValue(false),
+  resetGenericPassword: jest.fn().mockResolvedValue(true),
+  hasGenericPassword: jest.fn().mockResolvedValue(false),
+}));
