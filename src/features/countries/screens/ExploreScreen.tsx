@@ -16,7 +16,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Feather from '@react-native-vector-icons/feather';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useAppSelector } from '../../../app/hooks';
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import type {
   ExploreStackParamList,
   MainTabParamList,
@@ -30,6 +30,7 @@ import {
   spacing,
   typography,
 } from '../../../theme';
+import { toggleFavouriteAndPersist } from '../../favourites/favouritesSlice';
 import { useGetAllCountriesQuery } from '../api/countriesApi';
 import { CountryCard } from '../components/CountryCard';
 import { CountryFilterSheet } from '../components/CountryFilterSheet';
@@ -53,8 +54,15 @@ const BATCH_SIZE = 15;
 const getCountryId = (country: Country) => country.cca3;
 
 export function ExploreScreen({ navigation }: Props) {
+  const dispatch = useAppDispatch();
   const user = useAppSelector(state => state.auth.user);
+  const favouriteItems = useAppSelector(state => state.favourites.items);
   const greetingName = user?.firstName || user?.username || 'Traveller';
+
+  const favouriteCodeSet = useMemo(
+    () => new Set(favouriteItems.map(item => item.countryCode)),
+    [favouriteItems],
+  );
 
   const {
     data: countries = [],
@@ -147,11 +155,28 @@ export function ExploreScreen({ navigation }: Props) {
     return null;
   }, [hasMore, isLoadingMore, visibleCountries.length]);
 
+  const handleToggleFavourite = useCallback(
+    (country: Country) => {
+      dispatch(
+        toggleFavouriteAndPersist({
+          country,
+          username: user?.username,
+        }),
+      );
+    },
+    [dispatch, user?.username],
+  );
+
   const renderItem = useCallback(
     ({ item }: { item: Country }) => (
-      <CountryCard country={item} onPress={handleOpenDetails} />
+      <CountryCard
+        country={item}
+        onPress={handleOpenDetails}
+        isFavourite={favouriteCodeSet.has(item.cca3)}
+        onToggleFavourite={handleToggleFavourite}
+      />
     ),
-    [handleOpenDetails],
+    [favouriteCodeSet, handleOpenDetails, handleToggleFavourite],
   );
 
   if (isLoading && countries.length === 0) {
@@ -167,7 +192,7 @@ export function ExploreScreen({ navigation }: Props) {
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <ErrorState
           title="Unable to Load Countries"
-          message="Could not fetch destinations from REST Countries. Check your connection and try again."
+          message="Could not fetch destinations right now. Check your connection and try again."
           onRetry={handleRefresh}
         />
       </SafeAreaView>
