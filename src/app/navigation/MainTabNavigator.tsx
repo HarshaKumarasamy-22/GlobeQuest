@@ -5,6 +5,7 @@ import Feather, { FeatherIconName } from '@react-native-vector-icons/feather';
 import { CompareScreen } from '../../features/compare/screens/CompareScreen';
 import { ProfileScreen } from '../../features/profile/screens/ProfileScreen';
 import { colors, minTouchTarget } from '../../theme';
+import { useAppSelector } from '../hooks';
 import { ExploreStackNavigator } from './ExploreStackNavigator';
 import { FavouritesStackNavigator } from './FavouritesStackNavigator';
 import type { MainTabParamList } from './routeTypes';
@@ -27,6 +28,13 @@ function renderTabIcon(
 }
 
 export function MainTabNavigator() {
+  const favouritesCount = useAppSelector(
+    state => state.favourites.items.length,
+  );
+  const compareCount = useAppSelector(
+    state => state.compare.selectedCodes.length,
+  );
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -51,12 +59,26 @@ export function MainTabNavigator() {
       <Tab.Screen
         name="FavouritesTab"
         component={FavouritesStackNavigator}
-        options={{ title: 'Favourites' }}
+        options={{
+          title: 'Favourites',
+          tabBarBadge: favouritesCount > 0 ? favouritesCount : undefined,
+          tabBarBadgeStyle: {
+            backgroundColor: colors.primary,
+            color: colors.white,
+          },
+        }}
       />
       <Tab.Screen
         name="CompareTab"
         component={CompareScreen}
-        options={{ title: 'Compare' }}
+        options={{
+          title: 'Compare',
+          tabBarBadge: compareCount > 0 ? compareCount : undefined,
+          tabBarBadgeStyle: {
+            backgroundColor: colors.primary,
+            color: colors.white,
+          },
+        }}
       />
       <Tab.Screen
         name="ProfileTab"

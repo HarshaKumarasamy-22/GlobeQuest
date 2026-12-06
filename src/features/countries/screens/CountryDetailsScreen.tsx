@@ -4,12 +4,18 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Feather, { FeatherIconName } from '@react-native-vector-icons/feather';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import type {
   ExploreStackParamList,
   FavouritesStackParamList,
 } from '../../../app/navigation/routeTypes';
-import { ErrorState, LoadingState } from '../../../components';
+import { AppButton, ErrorState, LoadingState } from '../../../components';
 import { colors, radius, spacing, typography } from '../../../theme';
+import {
+  MAX_COMPARE_COUNTRIES,
+  toggleCompareCountry,
+} from '../../compare/compareSlice';
+import { toggleFavouriteAndPersist } from '../../favourites/favouritesSlice';
 import { useGetCountryByCodeQuery } from '../api/countriesApi';
 import {
   getCapitalLabel,
@@ -48,6 +54,11 @@ function InfoRow({ icon, label, value }: InfoRowProps) {
 export function CountryDetailsScreen({ route }: Props) {
   // Only the cca3 code is passed through navigation; data is fetched by id.
   const { countryCode } = route.params;
+  const dispatch = useAppDispatch();
+  const username = useAppSelector(state => state.auth.user?.username);
+  const favouriteItems = useAppSelector(state => state.favourites.items);
+  const compareCodes = useAppSelector(state => state.compare.selectedCodes);
+
   const {
     data: country,
     isLoading,
@@ -70,6 +81,17 @@ export function CountryDetailsScreen({ route }: Props) {
       />
     );
   }
+
+  const normalizedCode = country.cca3.toUpperCase();
+  const isFavourite = favouriteItems.some(
+    item => item.countryCode === normalizedCode,
+  );
+  const isInCompare = compareCodes.includes(normalizedCode);
+  const compareLabel = isInCompare
+    ? 'Selected for Compare'
+    : compareCodes.length >= MAX_COMPARE_COUNTRIES
+      ? 'Replace 2nd in Compare'
+      : 'Add to Compare';
 
   const flagUri = country.flags?.png;
 
@@ -102,7 +124,28 @@ export function CountryDetailsScreen({ route }: Props) {
           </View>
         </View>
 
-        {/* Favourite & Compare actions are added in Milestone 5. */}
+        <View style={styles.actionsCard}>
+          <AppButton
+            title={isFavourite ? 'Saved in Favourites' : 'Add to Favourites'}
+            iconName="heart"
+            variant={isFavourite ? 'secondary' : 'primary'}
+            onPress={() =>
+              dispatch(toggleFavouriteAndPersist({ country, username }))
+            }
+          />
+          <AppButton
+            title={compareLabel}
+            iconName="columns"
+            variant={isInCompare ? 'secondary' : 'outline'}
+            onPress={() => dispatch(toggleCompareCountry(country.cca3))}
+          />
+          {compareCodes.length > 0 ? (
+            <Text style={styles.compareHint}>
+              Compare slots: {compareCodes.join(' vs ')} ({compareCodes.length}/
+              {MAX_COMPARE_COUNTRIES})
+            </Text>
+          ) : null}
+        </View>
 
         <View style={styles.infoCard}>
           <Text style={[typography.sectionTitle, styles.sectionTitle]}>
@@ -198,6 +241,13 @@ const styles = StyleSheet.create({
     ...typography.meta,
     color: colors.primary,
     fontWeight: '700',
+  },
+  actionsCard: {
+    gap: spacing.sm,
+  },
+  compareHint: {
+    ...typography.helper,
+    textAlign: 'center',
   },
   infoCard: {
     backgroundColor: colors.surface,

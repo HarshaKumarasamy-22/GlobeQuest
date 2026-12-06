@@ -19,9 +19,16 @@ import {
 type CountryCardProps = {
   country: Country;
   onPress: (countryCode: string) => void;
+  isFavourite?: boolean;
+  onToggleFavourite?: (country: Country) => void;
 };
 
-function CountryCardComponent({ country, onPress }: CountryCardProps) {
+function CountryCardComponent({
+  country,
+  onPress,
+  isFavourite = false,
+  onToggleFavourite,
+}: CountryCardProps) {
   const flagUri = country.flags?.png;
   const regionLabel = getRegionLabel(country);
   const capitalLabel = getCapitalLabel(country);
@@ -74,9 +81,36 @@ function CountryCardComponent({ country, onPress }: CountryCardProps) {
         </View>
       </View>
 
-      <View style={styles.chevronContainer}>
-        <Feather name="chevron-right" size={20} color={colors.textMuted} />
-      </View>
+      {onToggleFavourite ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            isFavourite
+              ? `Remove ${country.name.common} from favourites`
+              : `Add ${country.name.common} to favourites`
+          }
+          accessibilityState={{ selected: isFavourite }}
+          hitSlop={4}
+          onPress={event => {
+            event.stopPropagation();
+            onToggleFavourite(country);
+          }}
+          style={[
+            styles.favouriteButton,
+            isFavourite && styles.favouriteButtonActive,
+          ]}
+        >
+          <Feather
+            name="heart"
+            size={18}
+            color={isFavourite ? colors.danger : colors.textMuted}
+          />
+        </Pressable>
+      ) : (
+        <View style={styles.chevronContainer}>
+          <Feather name="chevron-right" size={20} color={colors.textMuted} />
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -151,6 +185,17 @@ const styles = StyleSheet.create({
   helperText: {
     ...typography.helper,
     flex: 1,
+  },
+  favouriteButton: {
+    width: minTouchTarget,
+    height: minTouchTarget,
+    borderRadius: radius.pill,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  favouriteButtonActive: {
+    backgroundColor: colors.dangerLight,
   },
   chevronContainer: {
     width: 24,

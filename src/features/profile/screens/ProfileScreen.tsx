@@ -11,6 +11,10 @@ import { logoutAuthSession } from '../../auth/authSlice';
 export function ProfileScreen() {
   const dispatch = useAppDispatch();
   const { user, isLoggingOut } = useAppSelector(state => state.auth);
+  const savedCount = useAppSelector(state => state.favourites.items.length);
+  const comparedCount = useAppSelector(
+    state => state.compare.selectedCodes.length,
+  );
 
   const fullName = user
     ? `${user.firstName} ${user.lastName}`.trim()
@@ -48,10 +52,24 @@ export function ProfileScreen() {
             </View>
           </View>
 
+          <View style={styles.statsRow}>
+            <View style={styles.statBox}>
+              <Feather name="heart" size={18} color={colors.primary} />
+              <Text style={styles.statValue}>{savedCount}</Text>
+              <Text style={typography.helper}>Saved Countries</Text>
+            </View>
+            <View style={styles.statBox}>
+              <Feather name="columns" size={18} color={colors.primary} />
+              <Text style={styles.statValue}>{comparedCount}/2</Text>
+              <Text style={typography.helper}>In Compare</Text>
+            </View>
+          </View>
+
           <View style={styles.securityBadge}>
             <Feather name="lock" size={16} color={colors.success} />
             <Text style={styles.securityText}>
-              Auth token is secured in native Keychain / Keystore.
+              Auth token is secured in native Keychain / Keystore. Favourites
+              persist separately in AsyncStorage.
             </Text>
           </View>
         </View>
@@ -115,6 +133,24 @@ const styles = StyleSheet.create({
   emailText: {
     ...typography.helper,
     marginTop: spacing.xs,
+  },
+  statsRow: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  statBox: {
+    flex: 1,
+    backgroundColor: colors.background,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  statValue: {
+    ...typography.sectionTitle,
+    color: colors.textPrimary,
   },
   securityBadge: {
     flexDirection: 'row',
