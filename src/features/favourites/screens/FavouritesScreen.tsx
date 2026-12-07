@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps } from '@react-navigation/native';
@@ -11,7 +11,7 @@ import type {
   MainTabParamList,
 } from '../../../app/navigation/routeTypes';
 import { EmptyState, LoadingState } from '../../../components';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, type ThemeColors, useTheme } from '../../../theme';
 import { CountryCard } from '../../countries/components/CountryCard';
 import type { Country } from '../../countries/types/country';
 import {
@@ -26,6 +26,8 @@ type Props = CompositeScreenProps<
 
 export function FavouritesScreen({ navigation }: Props) {
   const dispatch = useAppDispatch();
+  const { colors, typography } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const username = useAppSelector(state => state.auth.user?.username);
   const { items, isLoaded } = useAppSelector(state => state.favourites);
 
@@ -99,19 +101,21 @@ export function FavouritesScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.sm,
-  },
-  listContent: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.xl,
-  },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.md,
+      paddingBottom: spacing.sm,
+    },
+    listContent: {
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.xs,
+      paddingBottom: spacing.xl,
+    },
+  });
+}

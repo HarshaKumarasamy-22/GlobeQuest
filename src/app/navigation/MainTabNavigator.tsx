@@ -4,7 +4,7 @@ import Feather, { FeatherIconName } from '@react-native-vector-icons/feather';
 
 import { CompareScreen } from '../../features/compare/screens/CompareScreen';
 import { ProfileScreen } from '../../features/profile/screens/ProfileScreen';
-import { colors, minTouchTarget } from '../../theme';
+import { minTouchTarget, useTheme } from '../../theme';
 import { useAppSelector } from '../hooks';
 import { ExploreStackNavigator } from './ExploreStackNavigator';
 import { FavouritesStackNavigator } from './FavouritesStackNavigator';
@@ -28,6 +28,7 @@ function renderTabIcon(
 }
 
 export function MainTabNavigator() {
+  const { colors } = useTheme();
   const favouritesCount = useAppSelector(
     state => state.favourites.items.length,
   );

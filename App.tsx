@@ -5,14 +5,27 @@ import { Provider } from 'react-redux';
 
 import { RootNavigator } from './src/app/navigation/RootNavigator';
 import { store } from './src/app/store';
+import { ThemeProvider, useTheme } from './src/theme';
+
+function ThemedRoot() {
+  const { isDark } = useTheme();
+
+  return (
+    <>
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+      <RootNavigator />
+    </>
+  );
+}
 
 function App() {
   return (
     <Provider store={store}>
-      <SafeAreaProvider>
-        <StatusBar barStyle="dark-content" />
-        <RootNavigator />
-      </SafeAreaProvider>
+      <ThemeProvider>
+        <SafeAreaProvider>
+          <ThemedRoot />
+        </SafeAreaProvider>
+      </ThemeProvider>
     </Provider>
   );
 }

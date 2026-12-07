@@ -12,11 +12,12 @@ import {
 import Feather from '@react-native-vector-icons/feather';
 
 import {
-  colors,
   minTouchTarget,
   radius,
   spacing,
-  typography,
+  type ThemeColors,
+  type ThemeTypography,
+  useTheme,
 } from '../../../theme';
 import type { Country } from '../../countries/types/country';
 import { getRegionLabel } from '../../countries/utils/countryMappers';
@@ -36,6 +37,11 @@ export function CountryPickerModal({
   onSelect,
   onClose,
 }: CountryPickerModalProps) {
+  const { colors, typography } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, typography),
+    [colors, typography],
+  );
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
@@ -128,75 +134,77 @@ export function CountryPickerModal({
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(20, 25, 54, 0.45)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    height: '78%',
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  closeButton: {
-    width: minTouchTarget,
-    height: minTouchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  searchBox: {
-    minHeight: minTouchTarget,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.background,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-  },
-  searchInput: {
-    ...typography.body,
-    flex: 1,
-    color: colors.textPrimary,
-  },
-  row: {
-    minHeight: minTouchTarget + 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  rowPressed: {
-    backgroundColor: colors.surfaceMuted,
-  },
-  flag: {
-    width: 44,
-    height: 30,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surfaceMuted,
-  },
-  flagFallback: {
-    width: 44,
-    height: 30,
-    borderRadius: radius.sm,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowText: {
-    flex: 1,
-  },
-});
+function createStyles(colors: ThemeColors, typography: ThemeTypography) {
+  return StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      backgroundColor: 'rgba(10, 12, 28, 0.55)',
+      justifyContent: 'flex-end',
+    },
+    sheet: {
+      height: '78%',
+      backgroundColor: colors.surface,
+      borderTopLeftRadius: radius.xl,
+      borderTopRightRadius: radius.xl,
+      padding: spacing.lg,
+      gap: spacing.md,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    closeButton: {
+      width: minTouchTarget,
+      height: minTouchTarget,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    searchBox: {
+      minHeight: minTouchTarget,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      backgroundColor: colors.background,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.md,
+      paddingHorizontal: spacing.md,
+    },
+    searchInput: {
+      ...typography.body,
+      flex: 1,
+      color: colors.textPrimary,
+    },
+    row: {
+      minHeight: minTouchTarget + 8,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      paddingVertical: spacing.sm,
+      paddingHorizontal: spacing.xs,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    rowPressed: {
+      backgroundColor: colors.surfaceMuted,
+    },
+    flag: {
+      width: 44,
+      height: 30,
+      borderRadius: radius.sm,
+      backgroundColor: colors.surfaceMuted,
+    },
+    flagFallback: {
+      width: 44,
+      height: 30,
+      borderRadius: radius.sm,
+      backgroundColor: colors.primaryLight,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    rowText: {
+      flex: 1,
+    },
+  });
+}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -18,11 +18,12 @@ import { useAppDispatch } from '../../../app/hooks';
 import type { AuthStackParamList } from '../../../app/navigation/routeTypes';
 import { AppButton, AppTextInput } from '../../../components';
 import {
-  colors,
   minTouchTarget,
   radius,
   spacing,
-  typography,
+  type ThemeColors,
+  type ThemeTypography,
+  useTheme,
 } from '../../../theme';
 import { LoginFormValues, loginSchema } from '../../../utils/validation';
 import { useLoginMutation } from '../api/authApi';
@@ -49,6 +50,11 @@ function extractErrorMessage(error: unknown): string {
 
 export function LoginScreen({ navigation }: Props) {
   const dispatch = useAppDispatch();
+  const { colors, typography } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, typography),
+    [colors, typography],
+  );
   const [login, { isLoading }] = useLoginMutation();
   const [apiError, setApiError] = useState<string | null>(null);
 
@@ -215,97 +221,99 @@ export function LoginScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    padding: spacing.xl,
-  },
-  brandHeader: {
-    alignItems: 'center',
-    marginBottom: spacing.xl,
-  },
-  logoBadge: {
-    width: 68,
-    height: 68,
-    borderRadius: radius.xl,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.md,
-  },
-  tagline: {
-    ...typography.meta,
-    marginTop: spacing.xs,
-  },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  subtitle: {
-    ...typography.meta,
-    marginTop: spacing.xs,
-    marginBottom: spacing.lg,
-  },
-  errorBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.dangerLight,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.md,
-  },
-  errorBannerText: {
-    ...typography.helper,
-    color: colors.danger,
-    flex: 1,
-  },
-  submitButton: {
-    marginTop: spacing.sm,
-  },
-  demoRow: {
-    marginTop: spacing.md,
-    paddingTop: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  demoText: {
-    ...typography.helper,
-    flex: 1,
-  },
-  demoFillButton: {
-    minHeight: minTouchTarget,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.sm,
-  },
-  demoFillText: {
-    ...typography.helper,
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  switchLink: {
-    minHeight: minTouchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: spacing.lg,
-  },
-  switchLinkAccent: {
-    color: colors.primary,
-    fontWeight: '700',
-  },
-});
+function createStyles(colors: ThemeColors, typography: ThemeTypography) {
+  return StyleSheet.create({
+    flex: {
+      flex: 1,
+    },
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      padding: spacing.xl,
+    },
+    brandHeader: {
+      alignItems: 'center',
+      marginBottom: spacing.xl,
+    },
+    logoBadge: {
+      width: 68,
+      height: 68,
+      borderRadius: radius.xl,
+      backgroundColor: colors.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: spacing.md,
+    },
+    tagline: {
+      ...typography.meta,
+      marginTop: spacing.xs,
+    },
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      padding: spacing.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    subtitle: {
+      ...typography.meta,
+      marginTop: spacing.xs,
+      marginBottom: spacing.lg,
+    },
+    errorBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      backgroundColor: colors.dangerLight,
+      borderRadius: radius.md,
+      padding: spacing.md,
+      marginBottom: spacing.md,
+    },
+    errorBannerText: {
+      ...typography.helper,
+      color: colors.danger,
+      flex: 1,
+    },
+    submitButton: {
+      marginTop: spacing.sm,
+    },
+    demoRow: {
+      marginTop: spacing.md,
+      paddingTop: spacing.md,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
+    demoText: {
+      ...typography.helper,
+      flex: 1,
+    },
+    demoFillButton: {
+      minHeight: minTouchTarget,
+      justifyContent: 'center',
+      paddingHorizontal: spacing.sm,
+    },
+    demoFillText: {
+      ...typography.helper,
+      color: colors.primary,
+      fontWeight: '700',
+    },
+    switchLink: {
+      minHeight: minTouchTarget,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: spacing.lg,
+    },
+    switchLinkAccent: {
+      color: colors.primary,
+      fontWeight: '700',
+    },
+  });
+}

@@ -13,11 +13,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { AppButton, EmptyState, LoadingState } from '../../../components';
 import {
-  colors,
   minTouchTarget,
   radius,
   spacing,
-  typography,
+  type ThemeColors,
+  type ThemeTypography,
+  useTheme,
 } from '../../../theme';
 import { useGetAllCountriesQuery } from '../../countries/api/countriesApi';
 import type { Country } from '../../countries/types/country';
@@ -45,6 +46,11 @@ type ComparisonRow = {
 
 export function CompareScreen() {
   const dispatch = useAppDispatch();
+  const { colors, typography } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, typography),
+    [colors, typography],
+  );
   const selectedCodes = useAppSelector(state => state.compare.selectedCodes);
   const { data: countries = [], isLoading } = useGetAllCountriesQuery();
   const [activeSlot, setActiveSlot] = useState<0 | 1 | null>(null);
@@ -285,164 +291,166 @@ export function CompareScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: spacing.lg,
-    gap: spacing.lg,
-    flexGrow: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-  },
-  headerText: {
-    flex: 1,
-  },
-  clearButton: {
-    minHeight: minTouchTarget,
-    paddingHorizontal: spacing.md,
-    justifyContent: 'center',
-  },
-  clearButtonText: {
-    ...typography.button,
-    color: colors.danger,
-  },
-  slotsRow: {
-    flexDirection: 'row',
-    gap: spacing.md,
-  },
-  slotEmpty: {
-    flex: 1,
-    minHeight: 152,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.primary,
-    padding: spacing.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-  },
-  slotPressed: {
-    backgroundColor: colors.surfaceMuted,
-  },
-  slotAddBadge: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.pill,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.xs,
-  },
-  slotFilled: {
-    flex: 1,
-    minHeight: 152,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  slotActions: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: spacing.xs,
-  },
-  slotActionButton: {
-    width: minTouchTarget,
-    height: minTouchTarget,
-    borderRadius: radius.pill,
-    backgroundColor: colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  slotFlag: {
-    width: 72,
-    height: 48,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  slotFlagFallback: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  slotName: {
-    textAlign: 'center',
-    marginTop: spacing.xs,
-  },
-  tableCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
-  tableHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingBottom: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    gap: spacing.sm,
-  },
-  tableHeaderName: {
-    ...typography.cardTitle,
-    color: colors.primary,
-    flex: 1,
-  },
-  alignRight: {
-    textAlign: 'right',
-  },
-  tableHeaderDivider: {
-    ...typography.helper,
-    fontWeight: '700',
-  },
-  tableRow: {
-    paddingVertical: spacing.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.surfaceMuted,
-    gap: spacing.xs,
-  },
-  rowLabel: {
-    ...typography.helper,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
-  },
-  rowValues: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-  },
-  rowValueLeft: {
-    ...typography.body,
-    flex: 1,
-  },
-  rowValueRight: {
-    ...typography.body,
-    flex: 1,
-    textAlign: 'right',
-  },
-  verticalDivider: {
-    width: 1,
-    alignSelf: 'stretch',
-    backgroundColor: colors.border,
-  },
-  emptyWrapper: {
-    flex: 1,
-  },
-});
+function createStyles(colors: ThemeColors, typography: ThemeTypography) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      padding: spacing.lg,
+      gap: spacing.lg,
+      flexGrow: 1,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.md,
+    },
+    headerText: {
+      flex: 1,
+    },
+    clearButton: {
+      minHeight: minTouchTarget,
+      paddingHorizontal: spacing.md,
+      justifyContent: 'center',
+    },
+    clearButtonText: {
+      ...typography.button,
+      color: colors.danger,
+    },
+    slotsRow: {
+      flexDirection: 'row',
+      gap: spacing.md,
+    },
+    slotEmpty: {
+      flex: 1,
+      minHeight: 152,
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      borderWidth: 1.5,
+      borderStyle: 'dashed',
+      borderColor: colors.primary,
+      padding: spacing.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.xs,
+    },
+    slotPressed: {
+      backgroundColor: colors.surfaceMuted,
+    },
+    slotAddBadge: {
+      width: 44,
+      height: 44,
+      borderRadius: radius.pill,
+      backgroundColor: colors.primaryLight,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: spacing.xs,
+    },
+    slotFilled: {
+      flex: 1,
+      minHeight: 152,
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: spacing.md,
+      alignItems: 'center',
+      gap: spacing.xs,
+    },
+    slotActions: {
+      width: '100%',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginBottom: spacing.xs,
+    },
+    slotActionButton: {
+      width: minTouchTarget,
+      height: minTouchTarget,
+      borderRadius: radius.pill,
+      backgroundColor: colors.background,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    slotFlag: {
+      width: 72,
+      height: 48,
+      borderRadius: radius.sm,
+      backgroundColor: colors.surfaceMuted,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    slotFlagFallback: {
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    slotName: {
+      textAlign: 'center',
+      marginTop: spacing.xs,
+    },
+    tableCard: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: spacing.lg,
+      gap: spacing.md,
+    },
+    tableHeaderRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingBottom: spacing.sm,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+      gap: spacing.sm,
+    },
+    tableHeaderName: {
+      ...typography.cardTitle,
+      color: colors.primary,
+      flex: 1,
+    },
+    alignRight: {
+      textAlign: 'right',
+    },
+    tableHeaderDivider: {
+      ...typography.helper,
+      fontWeight: '700',
+    },
+    tableRow: {
+      paddingVertical: spacing.xs,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.surfaceMuted,
+      gap: spacing.xs,
+    },
+    rowLabel: {
+      ...typography.helper,
+      fontWeight: '700',
+      textTransform: 'uppercase',
+      letterSpacing: 0.4,
+    },
+    rowValues: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: spacing.md,
+    },
+    rowValueLeft: {
+      ...typography.body,
+      flex: 1,
+    },
+    rowValueRight: {
+      ...typography.body,
+      flex: 1,
+      textAlign: 'right',
+    },
+    verticalDivider: {
+      width: 1,
+      alignSelf: 'stretch',
+      backgroundColor: colors.border,
+    },
+    emptyWrapper: {
+      flex: 1,
+    },
+  });
+}

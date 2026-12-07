@@ -12,11 +12,12 @@ import Feather from '@react-native-vector-icons/feather';
 
 import { AppButton } from '../../../components';
 import {
-  colors,
   minTouchTarget,
   radius,
   spacing,
-  typography,
+  type ThemeColors,
+  type ThemeTypography,
+  useTheme,
 } from '../../../theme';
 
 type CountryFilterSheetProps = {
@@ -42,6 +43,11 @@ export function CountryFilterSheet({
   onClearAll,
   onClose,
 }: CountryFilterSheetProps) {
+  const { colors, typography } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, typography),
+    [colors, typography],
+  );
   const [optionQuery, setOptionQuery] = useState('');
 
   const filteredLanguages = useMemo(() => {
@@ -195,89 +201,91 @@ export function CountryFilterSheet({
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(20, 25, 54, 0.45)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    maxHeight: '82%',
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  closeButton: {
-    width: minTouchTarget,
-    height: minTouchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  searchBox: {
-    minHeight: minTouchTarget,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.background,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-  },
-  searchInput: {
-    ...typography.body,
-    flex: 1,
-    color: colors.textPrimary,
-  },
-  scrollArea: {
-    flexGrow: 0,
-  },
-  groupTitle: {
-    ...typography.cardTitle,
-    marginBottom: spacing.sm,
-    marginTop: spacing.sm,
-  },
-  chipWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  chip: {
-    minHeight: minTouchTarget,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.background,
-    justifyContent: 'center',
-  },
-  chipActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  chipText: {
-    ...typography.meta,
-    color: colors.textPrimary,
-  },
-  chipTextActive: {
-    color: colors.white,
-    fontWeight: '600',
-  },
-  footer: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    paddingTop: spacing.sm,
-  },
-  footerButton: {
-    flex: 1,
-  },
-});
+function createStyles(colors: ThemeColors, typography: ThemeTypography) {
+  return StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      backgroundColor: 'rgba(10, 12, 28, 0.55)',
+      justifyContent: 'flex-end',
+    },
+    sheet: {
+      maxHeight: '82%',
+      backgroundColor: colors.surface,
+      borderTopLeftRadius: radius.xl,
+      borderTopRightRadius: radius.xl,
+      padding: spacing.lg,
+      gap: spacing.md,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    closeButton: {
+      width: minTouchTarget,
+      height: minTouchTarget,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    searchBox: {
+      minHeight: minTouchTarget,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      backgroundColor: colors.background,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.md,
+      paddingHorizontal: spacing.md,
+    },
+    searchInput: {
+      ...typography.body,
+      flex: 1,
+      color: colors.textPrimary,
+    },
+    scrollArea: {
+      flexGrow: 0,
+    },
+    groupTitle: {
+      ...typography.cardTitle,
+      marginBottom: spacing.sm,
+      marginTop: spacing.sm,
+    },
+    chipWrap: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+      marginBottom: spacing.md,
+    },
+    chip: {
+      minHeight: minTouchTarget,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+      borderRadius: radius.pill,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.background,
+      justifyContent: 'center',
+    },
+    chipActive: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    chipText: {
+      ...typography.meta,
+      color: colors.textPrimary,
+    },
+    chipTextActive: {
+      color: colors.white,
+      fontWeight: '600',
+    },
+    footer: {
+      flexDirection: 'row',
+      gap: spacing.md,
+      paddingTop: spacing.sm,
+    },
+    footerButton: {
+      flex: 1,
+    },
+  });
+}

@@ -24,21 +24,18 @@ import type {
 import { EmptyState, ErrorState, LoadingState } from '../../../components';
 import { useInfiniteBatches } from '../../../hooks/useInfiniteBatches';
 import {
-  colors,
   minTouchTarget,
   radius,
   spacing,
-  typography,
+  type ThemeColors,
+  type ThemeTypography,
+  useTheme,
 } from '../../../theme';
 import { toggleFavouriteAndPersist } from '../../favourites/favouritesSlice';
 import { useGetAllCountriesQuery } from '../api/countriesApi';
 import { CountryCard } from '../components/CountryCard';
 import { CountryFilterSheet } from '../components/CountryFilterSheet';
-import {
-  Country,
-  REGION_FILTERS,
-  RegionFilter,
-} from '../types/country';
+import { Country, REGION_FILTERS, RegionFilter } from '../types/country';
 import {
   filterCountries,
   getAvailableCurrencies,
@@ -55,6 +52,11 @@ const getCountryId = (country: Country) => country.cca3;
 
 export function ExploreScreen({ navigation }: Props) {
   const dispatch = useAppDispatch();
+  const { colors, typography } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, typography),
+    [colors, typography],
+  );
   const user = useAppSelector(state => state.auth.user);
   const favouriteItems = useAppSelector(state => state.favourites.items);
   const greetingName = user?.firstName || user?.username || 'Traveller';
@@ -98,7 +100,6 @@ export function ExploreScreen({ navigation }: Props) {
     [countries, query, selectedRegion, selectedLanguage, selectedCurrency],
   );
 
-  // Infinite Scroll twist: reveal the filtered list 15 countries at a time.
   const {
     items: visibleCountries,
     hasMore,
@@ -133,6 +134,18 @@ export function ExploreScreen({ navigation }: Props) {
     refetch();
   }, [refetch, resetBatches]);
 
+  const handleToggleFavourite = useCallback(
+    (country: Country) => {
+      dispatch(
+        toggleFavouriteAndPersist({
+          country,
+          username: user?.username,
+        }),
+      );
+    },
+    [dispatch, user?.username],
+  );
+
   const renderFooter = useCallback(() => {
     if (isLoadingMore) {
       return (
@@ -153,19 +166,7 @@ export function ExploreScreen({ navigation }: Props) {
       );
     }
     return null;
-  }, [hasMore, isLoadingMore, visibleCountries.length]);
-
-  const handleToggleFavourite = useCallback(
-    (country: Country) => {
-      dispatch(
-        toggleFavouriteAndPersist({
-          country,
-          username: user?.username,
-        }),
-      );
-    },
-    [dispatch, user?.username],
-  );
+  }, [colors.primary, colors.success, hasMore, isLoadingMore, styles, visibleCountries.length]);
 
   const renderItem = useCallback(
     ({ item }: { item: Country }) => (
@@ -348,131 +349,133 @@ export function ExploreScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.sm,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-  },
-  headerText: {
-    flex: 1,
-  },
-  profileShortcut: {
-    width: minTouchTarget,
-    height: minTouchTarget,
-    borderRadius: radius.pill,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  controlsContainer: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.sm,
-    gap: spacing.sm,
-  },
-  searchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  searchInputWrapper: {
-    flex: 1,
-    minHeight: minTouchTarget,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingLeft: spacing.md,
-    gap: spacing.sm,
-  },
-  searchInput: {
-    ...typography.body,
-    flex: 1,
-    color: colors.textPrimary,
-    paddingVertical: spacing.sm,
-    paddingRight: spacing.sm,
-  },
-  clearSearchButton: {
-    width: minTouchTarget,
-    height: minTouchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  filterButton: {
-    minWidth: minTouchTarget,
-    height: minTouchTarget,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.sm,
-    gap: spacing.xs,
-  },
-  filterButtonActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  filterBadgeText: {
-    ...typography.helper,
-    color: colors.white,
-    fontWeight: '700',
-  },
-  regionRow: {
-    gap: spacing.sm,
-    paddingVertical: spacing.xs,
-  },
-  regionChip: {
-    minHeight: minTouchTarget,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    justifyContent: 'center',
-  },
-  regionChipActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  regionChipText: {
-    ...typography.meta,
-    color: colors.textPrimary,
-  },
-  regionChipTextActive: {
-    color: colors.white,
-    fontWeight: '600',
-  },
-  resultSummary: {
-    ...typography.helper,
-    color: colors.textSecondary,
-  },
-  listContent: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.xl,
-  },
-  footer: {
-    minHeight: minTouchTarget,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.md,
-  },
-  footerText: {
-    ...typography.meta,
-  },
-});
+function createStyles(colors: ThemeColors, typography: ThemeTypography) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.md,
+      paddingBottom: spacing.sm,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.md,
+    },
+    headerText: {
+      flex: 1,
+    },
+    profileShortcut: {
+      width: minTouchTarget,
+      height: minTouchTarget,
+      borderRadius: radius.pill,
+      backgroundColor: colors.primaryLight,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    controlsContainer: {
+      paddingHorizontal: spacing.lg,
+      paddingBottom: spacing.sm,
+      gap: spacing.sm,
+    },
+    searchRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    searchInputWrapper: {
+      flex: 1,
+      minHeight: minTouchTarget,
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.md,
+      paddingLeft: spacing.md,
+      gap: spacing.sm,
+    },
+    searchInput: {
+      ...typography.body,
+      flex: 1,
+      color: colors.textPrimary,
+      paddingVertical: spacing.sm,
+      paddingRight: spacing.sm,
+    },
+    clearSearchButton: {
+      width: minTouchTarget,
+      height: minTouchTarget,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    filterButton: {
+      minWidth: minTouchTarget,
+      height: minTouchTarget,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.sm,
+      gap: spacing.xs,
+    },
+    filterButtonActive: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    filterBadgeText: {
+      ...typography.helper,
+      color: colors.white,
+      fontWeight: '700',
+    },
+    regionRow: {
+      gap: spacing.sm,
+      paddingVertical: spacing.xs,
+    },
+    regionChip: {
+      minHeight: minTouchTarget,
+      paddingHorizontal: spacing.lg,
+      borderRadius: radius.pill,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      justifyContent: 'center',
+    },
+    regionChipActive: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    regionChipText: {
+      ...typography.meta,
+      color: colors.textPrimary,
+    },
+    regionChipTextActive: {
+      color: colors.white,
+      fontWeight: '600',
+    },
+    resultSummary: {
+      ...typography.helper,
+      color: colors.textSecondary,
+    },
+    listContent: {
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.xs,
+      paddingBottom: spacing.xl,
+    },
+    footer: {
+      minHeight: minTouchTarget,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.sm,
+      paddingVertical: spacing.md,
+    },
+    footerText: {
+      ...typography.meta,
+    },
+  });
+}
