@@ -1,5 +1,9 @@
-import React, { useEffect } from 'react';
-import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import React, { useEffect, useMemo } from 'react';
+import {
+  DarkTheme,
+  DefaultTheme,
+  NavigationContainer,
+} from '@react-navigation/native';
 
 import { LoadingState } from '../../components';
 import { restoreAuthSession } from '../../features/auth/authSlice';
@@ -8,28 +12,32 @@ import {
   clearFavouritesState,
   loadFavourites,
 } from '../../features/favourites/favouritesSlice';
-import { colors } from '../../theme';
+import { useTheme } from '../../theme';
 import { useAppDispatch, useAppSelector } from '../hooks';
 import { AuthNavigator } from './AuthNavigator';
 import { MainTabNavigator } from './MainTabNavigator';
 
-const navigationTheme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    background: colors.background,
-    card: colors.surface,
-    primary: colors.primary,
-    text: colors.textPrimary,
-    border: colors.border,
-  },
-};
-
 export function RootNavigator() {
   const dispatch = useAppDispatch();
+  const { colors, isDark } = useTheme();
   const { isAuthenticated, isRestoringSession, user } = useAppSelector(
     state => state.auth,
   );
+
+  const navigationTheme = useMemo(() => {
+    const base = isDark ? DarkTheme : DefaultTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        background: colors.background,
+        card: colors.surface,
+        primary: colors.primary,
+        text: colors.textPrimary,
+        border: colors.border,
+      },
+    };
+  }, [colors, isDark]);
 
   useEffect(() => {
     dispatch(restoreAuthSession());

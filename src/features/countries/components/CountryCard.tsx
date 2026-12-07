@@ -1,13 +1,14 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from '@react-native-vector-icons/feather';
 
 import {
-  colors,
   minTouchTarget,
   radius,
   spacing,
-  typography,
+  type ThemeColors,
+  type ThemeTypography,
+  useTheme,
 } from '../../../theme';
 import type { Country } from '../types/country';
 import {
@@ -29,6 +30,12 @@ function CountryCardComponent({
   isFavourite = false,
   onToggleFavourite,
 }: CountryCardProps) {
+  const { colors, typography } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, typography),
+    [colors, typography],
+  );
+
   const flagUri = country.flags?.png;
   const regionLabel = getRegionLabel(country);
   const capitalLabel = getCapitalLabel(country);
@@ -117,89 +124,91 @@ function CountryCardComponent({
 
 export const CountryCard = React.memo(CountryCardComponent);
 
-const styles = StyleSheet.create({
-  card: {
-    minHeight: minTouchTarget * 1.8,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    marginBottom: spacing.md,
-  },
-  cardPressed: {
-    backgroundColor: colors.surfaceMuted,
-  },
-  flag: {
-    width: 76,
-    height: 54,
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  flagFallback: {
-    width: 76,
-    height: 54,
-    borderRadius: radius.md,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  content: {
-    flex: 1,
-    gap: spacing.xs,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  title: {
-    flex: 1,
-  },
-  regionPill: {
-    backgroundColor: colors.primaryLight,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radius.pill,
-  },
-  regionPillText: {
-    ...typography.helper,
-    color: colors.primary,
-    fontWeight: '600',
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  metaText: {
-    ...typography.meta,
-    flex: 1,
-  },
-  helperText: {
-    ...typography.helper,
-    flex: 1,
-  },
-  favouriteButton: {
-    width: minTouchTarget,
-    height: minTouchTarget,
-    borderRadius: radius.pill,
-    backgroundColor: colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  favouriteButtonActive: {
-    backgroundColor: colors.dangerLight,
-  },
-  chevronContainer: {
-    width: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+function createStyles(colors: ThemeColors, typography: ThemeTypography) {
+  return StyleSheet.create({
+    card: {
+      minHeight: minTouchTarget * 1.8,
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: spacing.md,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      marginBottom: spacing.md,
+    },
+    cardPressed: {
+      backgroundColor: colors.surfaceMuted,
+    },
+    flag: {
+      width: 76,
+      height: 54,
+      borderRadius: radius.md,
+      backgroundColor: colors.surfaceMuted,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    flagFallback: {
+      width: 76,
+      height: 54,
+      borderRadius: radius.md,
+      backgroundColor: colors.primaryLight,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    content: {
+      flex: 1,
+      gap: spacing.xs,
+    },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
+    title: {
+      flex: 1,
+    },
+    regionPill: {
+      backgroundColor: colors.primaryLight,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: 2,
+      borderRadius: radius.pill,
+    },
+    regionPillText: {
+      ...typography.helper,
+      color: colors.primary,
+      fontWeight: '600',
+    },
+    metaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+    },
+    metaText: {
+      ...typography.meta,
+      flex: 1,
+    },
+    helperText: {
+      ...typography.helper,
+      flex: 1,
+    },
+    favouriteButton: {
+      width: minTouchTarget,
+      height: minTouchTarget,
+      borderRadius: radius.pill,
+      backgroundColor: colors.background,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    favouriteButtonActive: {
+      backgroundColor: colors.dangerLight,
+    },
+    chevronContainer: {
+      width: 24,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });
+}

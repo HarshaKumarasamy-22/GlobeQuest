@@ -3,12 +3,14 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { CountryDetailsScreen } from '../../features/countries/screens/CountryDetailsScreen';
 import { FavouritesScreen } from '../../features/favourites/screens/FavouritesScreen';
-import { colors } from '../../theme';
+import { useTheme } from '../../theme';
 import type { FavouritesStackParamList } from './routeTypes';
 
 const Stack = createNativeStackNavigator<FavouritesStackParamList>();
 
 export function FavouritesStackNavigator() {
+  const { colors } = useTheme();
+
   return (
     <Stack.Navigator
       screenOptions={{

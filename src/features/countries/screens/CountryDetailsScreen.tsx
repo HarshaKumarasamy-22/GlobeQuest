@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Feather, { FeatherIconName } from '@react-native-vector-icons/feather';
@@ -10,7 +10,13 @@ import type {
   FavouritesStackParamList,
 } from '../../../app/navigation/routeTypes';
 import { AppButton, ErrorState, LoadingState } from '../../../components';
-import { colors, radius, spacing, typography } from '../../../theme';
+import {
+  radius,
+  spacing,
+  type ThemeColors,
+  type ThemeTypography,
+  useTheme,
+} from '../../../theme';
 import {
   MAX_COMPARE_COUNTRIES,
   toggleCompareCountry,
@@ -38,6 +44,12 @@ type InfoRowProps = {
 };
 
 function InfoRow({ icon, label, value }: InfoRowProps) {
+  const { colors, typography } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, typography),
+    [colors, typography],
+  );
+
   return (
     <View style={styles.infoRow}>
       <View style={styles.infoIcon}>
@@ -55,6 +67,11 @@ export function CountryDetailsScreen({ route }: Props) {
   // Only the cca3 code is passed through navigation; data is fetched by id.
   const { countryCode } = route.params;
   const dispatch = useAppDispatch();
+  const { colors, typography } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, typography),
+    [colors, typography],
+  );
   const username = useAppSelector(state => state.auth.user?.username);
   const favouriteItems = useAppSelector(state => state.favourites.items);
   const compareCodes = useAppSelector(state => state.compare.selectedCodes);
@@ -198,83 +215,85 @@ export function CountryDetailsScreen({ route }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: spacing.lg,
-    gap: spacing.lg,
-  },
-  heroCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.lg,
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  flag: {
-    width: '100%',
-    aspectRatio: 16 / 10,
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceMuted,
-    marginBottom: spacing.md,
-  },
-  flagFallback: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  centerText: {
-    textAlign: 'center',
-  },
-  codePill: {
-    marginTop: spacing.sm,
-    backgroundColor: colors.primaryLight,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-  },
-  codePillText: {
-    ...typography.meta,
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  actionsCard: {
-    gap: spacing.sm,
-  },
-  compareHint: {
-    ...typography.helper,
-    textAlign: 'center',
-  },
-  infoCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
-  sectionTitle: {
-    marginBottom: spacing.xs,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-  },
-  infoIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.md,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  infoText: {
-    flex: 1,
-    gap: 2,
-  },
-});
+function createStyles(colors: ThemeColors, typography: ThemeTypography) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      padding: spacing.lg,
+      gap: spacing.lg,
+    },
+    heroCard: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: spacing.lg,
+      alignItems: 'center',
+      gap: spacing.xs,
+    },
+    flag: {
+      width: '100%',
+      aspectRatio: 16 / 10,
+      borderRadius: radius.md,
+      backgroundColor: colors.surfaceMuted,
+      marginBottom: spacing.md,
+    },
+    flagFallback: {
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    centerText: {
+      textAlign: 'center',
+    },
+    codePill: {
+      marginTop: spacing.sm,
+      backgroundColor: colors.primaryLight,
+      borderRadius: radius.pill,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.xs,
+    },
+    codePillText: {
+      ...typography.meta,
+      color: colors.primary,
+      fontWeight: '700',
+    },
+    actionsCard: {
+      gap: spacing.sm,
+    },
+    compareHint: {
+      ...typography.helper,
+      textAlign: 'center',
+    },
+    infoCard: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: spacing.lg,
+      gap: spacing.md,
+    },
+    sectionTitle: {
+      marginBottom: spacing.xs,
+    },
+    infoRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: spacing.md,
+    },
+    infoIcon: {
+      width: 36,
+      height: 36,
+      borderRadius: radius.md,
+      backgroundColor: colors.primaryLight,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    infoText: {
+      flex: 1,
+      gap: 2,
+    },
+  });
+}

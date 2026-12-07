@@ -1,15 +1,35 @@
-import React from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
+import {
+  Image,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from 'react-native';
 import Feather from '@react-native-vector-icons/feather';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { AppButton } from '../../../components';
-import { colors, radius, spacing, typography } from '../../../theme';
+import {
+  minTouchTarget,
+  radius,
+  spacing,
+  type ThemeColors,
+  type ThemeTypography,
+  useTheme,
+} from '../../../theme';
 import { logoutAuthSession } from '../../auth/authSlice';
 
 export function ProfileScreen() {
   const dispatch = useAppDispatch();
+  const { colors, typography, isDark, toggleTheme } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, typography),
+    [colors, typography],
+  );
+
   const { user, isLoggingOut } = useAppSelector(state => state.auth);
   const savedCount = useAppSelector(state => state.favourites.items.length);
   const comparedCount = useAppSelector(
@@ -65,11 +85,34 @@ export function ProfileScreen() {
             </View>
           </View>
 
+          <View style={styles.preferenceRow}>
+            <View style={styles.preferenceLabelGroup}>
+              <Feather
+                name={isDark ? 'moon' : 'sun'}
+                size={18}
+                color={colors.primary}
+              />
+              <View style={styles.preferenceTextGroup}>
+                <Text style={typography.cardTitle}>Dark Mode</Text>
+                <Text style={typography.helper}>
+                  Remembered across app restarts
+                </Text>
+              </View>
+            </View>
+            <Switch
+              accessibilityLabel="Toggle dark mode"
+              value={isDark}
+              onValueChange={toggleTheme}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={colors.white}
+            />
+          </View>
+
           <View style={styles.securityBadge}>
             <Feather name="lock" size={16} color={colors.success} />
             <Text style={styles.securityText}>
               Auth token is secured in native Keychain / Keystore. Favourites
-              persist separately in AsyncStorage.
+              and theme preferences persist in AsyncStorage.
             </Text>
           </View>
         </View>
@@ -87,85 +130,109 @@ export function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: spacing.lg,
-    gap: spacing.lg,
-  },
-  profileCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    gap: spacing.lg,
-  },
-  avatarRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  avatarImage: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surfaceMuted,
-  },
-  avatarFallback: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.pill,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarInitials: {
-    ...typography.sectionTitle,
-    color: colors.primary,
-  },
-  userInfo: {
-    flex: 1,
-  },
-  emailText: {
-    ...typography.helper,
-    marginTop: spacing.xs,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    gap: spacing.md,
-  },
-  statBox: {
-    flex: 1,
-    backgroundColor: colors.background,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  statValue: {
-    ...typography.sectionTitle,
-    color: colors.textPrimary,
-  },
-  securityBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: radius.md,
-    padding: spacing.md,
-  },
-  securityText: {
-    ...typography.helper,
-    color: colors.textPrimary,
-    flex: 1,
-  },
-  logoutButton: {
-    marginTop: spacing.sm,
-  },
-});
+function createStyles(colors: ThemeColors, typography: ThemeTypography) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      padding: spacing.lg,
+      gap: spacing.lg,
+    },
+    profileCard: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      padding: spacing.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      gap: spacing.lg,
+    },
+    avatarRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    avatarImage: {
+      width: 64,
+      height: 64,
+      borderRadius: radius.pill,
+      backgroundColor: colors.surfaceMuted,
+    },
+    avatarFallback: {
+      width: 64,
+      height: 64,
+      borderRadius: radius.pill,
+      backgroundColor: colors.primaryLight,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    avatarInitials: {
+      ...typography.sectionTitle,
+      color: colors.primary,
+    },
+    userInfo: {
+      flex: 1,
+    },
+    emailText: {
+      ...typography.helper,
+      marginTop: spacing.xs,
+    },
+    statsRow: {
+      flexDirection: 'row',
+      gap: spacing.md,
+    },
+    statBox: {
+      flex: 1,
+      backgroundColor: colors.background,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: spacing.md,
+      alignItems: 'center',
+      gap: spacing.xs,
+    },
+    statValue: {
+      ...typography.sectionTitle,
+      color: colors.textPrimary,
+    },
+    preferenceRow: {
+      minHeight: minTouchTarget,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: colors.background,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+      gap: spacing.md,
+    },
+    preferenceLabelGroup: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    preferenceTextGroup: {
+      flex: 1,
+    },
+    securityBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      backgroundColor: colors.surfaceMuted,
+      borderRadius: radius.md,
+      padding: spacing.md,
+    },
+    securityText: {
+      ...typography.helper,
+      color: colors.textPrimary,
+      flex: 1,
+    },
+    logoutButton: {
+      marginTop: spacing.sm,
+    },
+  });
+}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -9,11 +9,11 @@ import {
 import Feather, { FeatherIconName } from '@react-native-vector-icons/feather';
 
 import {
-  colors,
   minTouchTarget,
   radius,
   spacing,
-  typography,
+  type ThemeColors,
+  useTheme,
 } from '../theme';
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger';
@@ -39,6 +39,9 @@ export function AppButton({
   style,
   accessibilityLabel,
 }: AppButtonProps) {
+  const { colors, typography } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const isDisabled = disabled || loading;
   const textColor =
     variant === 'outline'
@@ -56,7 +59,7 @@ export function AppButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        variantStyles[variant],
+        styles[variant],
         pressed && !isDisabled && styles.pressed,
         isDisabled && styles.disabled,
         style,
@@ -81,40 +84,39 @@ export function AppButton({
   );
 }
 
-const variantStyles = StyleSheet.create({
-  primary: {
-    backgroundColor: colors.primary,
-  },
-  secondary: {
-    backgroundColor: colors.primaryLight,
-  },
-  outline: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.primary,
-  },
-  danger: {
-    backgroundColor: colors.danger,
-  },
-});
-
-const styles = StyleSheet.create({
-  base: {
-    minHeight: minTouchTarget,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  icon: {
-    marginRight: spacing.sm,
-  },
-  pressed: {
-    opacity: 0.86,
-  },
-  disabled: {
-    opacity: 0.55,
-  },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    base: {
+      minHeight: minTouchTarget,
+      borderRadius: radius.md,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.md,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    primary: {
+      backgroundColor: colors.primary,
+    },
+    secondary: {
+      backgroundColor: colors.primaryLight,
+    },
+    outline: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.primary,
+    },
+    danger: {
+      backgroundColor: colors.danger,
+    },
+    icon: {
+      marginRight: spacing.sm,
+    },
+    pressed: {
+      opacity: 0.86,
+    },
+    disabled: {
+      opacity: 0.55,
+    },
+  });
+}

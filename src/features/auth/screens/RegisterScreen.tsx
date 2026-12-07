@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -18,11 +18,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { AuthStackParamList } from '../../../app/navigation/routeTypes';
 import { AppButton, AppTextInput } from '../../../components';
 import {
-  colors,
   minTouchTarget,
   radius,
   spacing,
-  typography,
+  type ThemeColors,
+  type ThemeTypography,
+  useTheme,
 } from '../../../theme';
 import { RegisterFormValues, registerSchema } from '../../../utils/validation';
 import { useRegisterMutation } from '../api/authApi';
@@ -45,6 +46,11 @@ function extractErrorMessage(error: unknown): string {
 }
 
 export function RegisterScreen({ navigation }: Props) {
+  const { colors, typography } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, typography),
+    [colors, typography],
+  );
   const [registerUser, { isLoading }] = useRegisterMutation();
   const [apiError, setApiError] = useState<string | null>(null);
 
@@ -240,61 +246,63 @@ export function RegisterScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  flex: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    padding: spacing.xl,
-  },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.xs,
-  },
-  subtitle: {
-    ...typography.meta,
-    marginBottom: spacing.lg,
-  },
-  errorBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.dangerLight,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.md,
-  },
-  errorBannerText: {
-    ...typography.helper,
-    color: colors.danger,
-    flex: 1,
-  },
-  submitButton: {
-    marginTop: spacing.sm,
-  },
-  switchLink: {
-    minHeight: minTouchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: spacing.lg,
-  },
-  switchLinkAccent: {
-    color: colors.primary,
-    fontWeight: '700',
-  },
-});
+function createStyles(colors: ThemeColors, typography: ThemeTypography) {
+  return StyleSheet.create({
+    flex: {
+      flex: 1,
+    },
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      padding: spacing.xl,
+    },
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      padding: spacing.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    headerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      marginBottom: spacing.xs,
+    },
+    subtitle: {
+      ...typography.meta,
+      marginBottom: spacing.lg,
+    },
+    errorBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      backgroundColor: colors.dangerLight,
+      borderRadius: radius.md,
+      padding: spacing.md,
+      marginBottom: spacing.md,
+    },
+    errorBannerText: {
+      ...typography.helper,
+      color: colors.danger,
+      flex: 1,
+    },
+    submitButton: {
+      marginTop: spacing.sm,
+    },
+    switchLink: {
+      minHeight: minTouchTarget,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: spacing.lg,
+    },
+    switchLinkAccent: {
+      color: colors.primary,
+      fontWeight: '700',
+    },
+  });
+}

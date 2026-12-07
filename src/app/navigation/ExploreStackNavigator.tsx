@@ -3,12 +3,14 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { CountryDetailsScreen } from '../../features/countries/screens/CountryDetailsScreen';
 import { ExploreScreen } from '../../features/countries/screens/ExploreScreen';
-import { colors } from '../../theme';
+import { useTheme } from '../../theme';
 import type { ExploreStackParamList } from './routeTypes';
 
 const Stack = createNativeStackNavigator<ExploreStackParamList>();
 
 export function ExploreStackNavigator() {
+  const { colors } = useTheme();
+
   return (
     <Stack.Navigator
       screenOptions={{
