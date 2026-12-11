@@ -5,6 +5,7 @@ import type { Country } from '../types/country';
  * (https://www.apicountries.com/countries and /alpha/{code}).
  */
 export type ApiCountryRaw = {
+  alpha2Code?: string;
   alpha3Code?: string;
   cca3?: string;
   name?: string | { common?: string; official?: string };
@@ -85,13 +86,24 @@ export function normalizeApiCountry(raw: ApiCountryRaw): Country | null {
     languages = raw.languages;
   }
 
+  const alpha2 = raw.alpha2Code?.trim().toLowerCase();
+  const rawPng = raw.flags?.png?.trim();
+  const resolvedPng =
+    (!rawPng || rawPng.includes('upload.wikimedia.org')) && alpha2
+      ? `https://flagcdn.com/w320/${alpha2}.png`
+      : rawPng;
+
   return {
     cca3,
     name: {
       common: commonName,
       official: officialName,
     },
-    flags: raw.flags,
+    flags: raw.flags
+      ? { ...raw.flags, png: resolvedPng }
+      : resolvedPng
+        ? { png: resolvedPng }
+        : undefined,
     capital,
     region: raw.region,
     subregion: raw.subregion,

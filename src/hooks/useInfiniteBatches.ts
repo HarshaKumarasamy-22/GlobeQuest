@@ -16,6 +16,22 @@ type Options<T> = {
   revealDelayMs?: number;
 };
 
+function hasSameItems<T>(
+  a: T[],
+  b: T[],
+  getId: (item: T) => string,
+): boolean {
+  if (a.length !== b.length) {
+    return false;
+  }
+  for (let i = 0; i < a.length; i += 1) {
+    if (getId(a[i]) !== getId(b[i])) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export function useInfiniteBatches<T>({
   source,
   getId,
@@ -32,6 +48,7 @@ export function useInfiniteBatches<T>({
 
   // Refs guard against overlapping onEndReached calls and stale closures.
   const itemsRef = useRef<T[]>(items);
+  const hasMoreRef = useRef(hasMore);
   const isLoadingRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -45,11 +62,17 @@ export function useInfiniteBatches<T>({
   const reset = useCallback(() => {
     clearTimer();
     isLoadingRef.current = false;
+    setIsLoadingMore(prev => (prev ? false : prev));
+
     const first = getFirstBatch(source, batchSize, getId);
-    itemsRef.current = first.items;
-    setItems(first.items);
-    setHasMore(first.hasMore);
-    setIsLoadingMore(false);
+    if (!hasSameItems(itemsRef.current, first.items, getId)) {
+      itemsRef.current = first.items;
+      setItems(first.items);
+    }
+    if (hasMoreRef.current !== first.hasMore) {
+      hasMoreRef.current = first.hasMore;
+      setHasMore(first.hasMore);
+    }
   }, [source, batchSize, getId]);
 
   // Search, filter or refreshed data -> start again from batch 1.
@@ -60,7 +83,7 @@ export function useInfiniteBatches<T>({
   useEffect(() => clearTimer, []);
 
   const loadMore = useCallback(() => {
-    if (isLoadingRef.current || !hasMore) {
+    if (isLoadingRef.current || !hasMoreRef.current) {
       return;
     }
     isLoadingRef.current = true;
@@ -69,13 +92,14 @@ export function useInfiniteBatches<T>({
     timerRef.current = setTimeout(() => {
       const next = getNextBatch(source, itemsRef.current, batchSize, getId);
       itemsRef.current = next.items;
+      hasMoreRef.current = next.hasMore;
       setItems(next.items);
       setHasMore(next.hasMore);
       setIsLoadingMore(false);
       isLoadingRef.current = false;
       timerRef.current = null;
     }, revealDelayMs);
-  }, [hasMore, source, batchSize, getId, revealDelayMs]);
+  }, [source, batchSize, getId, revealDelayMs]);
 
   return {
     items,
