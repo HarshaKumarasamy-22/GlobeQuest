@@ -182,13 +182,10 @@ npm test
 
 ## Screenshots
 
-> Add captured emulator/device screenshots under `docs/screenshots/` before final submission:
+| Login | Explore (Home) | Infinite Scroll Twist |
+| :---: | :---: | :---: |
+| ![Login](docs/screenshots/01-login.png) | ![Explore](docs/screenshots/02-explore.png) | ![Infinite Scroll](docs/screenshots/03-infinite-scroll.png) |
 
-| Screen | File |
-| :--- | :--- |
-| Login | `docs/screenshots/01-login.png` |
-| Explore (Home) | `docs/screenshots/02-explore.png` |
-| Infinite Scroll (Loading More / End) | `docs/screenshots/03-infinite-scroll.png` |
-| Country Details | `docs/screenshots/04-details.png` |
-| Favourites | `docs/screenshots/05-favourites.png` |
-| Compare & Dark Mode | `docs/screenshots/06-compare-dark.png` |
+| Country Details | Favourites |
+| :---: | :---: |
+| ![Country Details](docs/screenshots/04-details.png) | ![Favourites](docs/screenshots/05-favourites.png) |

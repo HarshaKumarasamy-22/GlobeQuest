@@ -48,6 +48,7 @@ type Props = CompositeScreenProps<
 >;
 
 const BATCH_SIZE = 15;
+const EMPTY_COUNTRIES: Country[] = [];
 const getCountryId = (country: Country) => country.cca3;
 
 export function ExploreScreen({ navigation }: Props) {
@@ -67,7 +68,7 @@ export function ExploreScreen({ navigation }: Props) {
   );
 
   const {
-    data: countries = [],
+    data: countries = EMPTY_COUNTRIES,
     isLoading,
     isFetching,
     isError,
@@ -315,7 +316,7 @@ export function ExploreScreen({ navigation }: Props) {
           renderItem={renderItem}
           contentContainerStyle={styles.listContent}
           onEndReached={loadMore}
-          onEndReachedThreshold={0.4}
+          onEndReachedThreshold={0.15}
           ListFooterComponent={renderFooter}
           initialNumToRender={BATCH_SIZE}
           windowSize={7}
